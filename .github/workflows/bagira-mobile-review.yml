@@ -39,6 +39,8 @@ jobs:
             node .github/qa/equipment-v51.cjs "$RUNNER_TEMP/bagira-before"
           elif [[ "$HEAD_BRANCH" == "lambert-mobile-equipment-v52" ]]; then
             node .github/qa/equipment-v52.cjs "$RUNNER_TEMP/bagira-before"
+          elif [[ "$HEAD_BRANCH" == "lambert-global-form-glow-v53" ]]; then
+            node .github/qa/form-glow-v53.cjs "$RUNNER_TEMP/bagira-before"
           else
             node .github/qa/mobile-review.cjs "$RUNNER_TEMP/bagira-before"
           fi
