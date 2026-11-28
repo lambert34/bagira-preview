@@ -145,7 +145,11 @@ async function main(){
    const p=await open(browser,a.origin,'ohrana-doma/',w),n=await open(browser,b.origin,'ohrana-doma/',w);
    try {
     if(w<=767){
+     // Inspect unscaled layout without changing the saved production styles.
+     const cards=n.locator(sections.tariffs+' .service-tariff');
+     const saved=await cards.evaluateAll(els=>els.map(e=>{const v=e.style.getPropertyValue('scale'),p=e.style.getPropertyPriority('scale');e.style.setProperty('scale','none','important');return [v,p]}));
      const m=await metrics(n);report.mobile[w]=m;
+     await cards.evaluateAll((els,old)=>els.forEach((e,i)=>{if(old[i][0])e.style.setProperty('scale',old[i][0],old[i][1]);else e.style.removeProperty('scale');}),saved);
      test(m.scrollWidth<=w+1,w+' horizontal overflow');
      test(m.cards.length===3,w+' three cards');
      test(near(m.heading.size,23)&&near(m.heading.line,25.3),w+' heading');
@@ -168,19 +172,22 @@ async function main(){
       test(c.title.b<=c.panel.y,k+' title above panel');
      }
      test(m.cards[1].image.h<m.cards[0].image.h,w+' longer basic list uses shorter photo');
-     for(let i=0;i<3;i++){await slide(p,i);await slide(n,i);await capture(p,'BEFORE',w+'-tariffs-'+(i+1),sections.tariffs);await capture(n,'AFTER',w+'-tariffs-'+(i+1),sections.tariffs);}
-     // A taller/shorter tariff section moves every following section. Normalize ONLY
-     // the vertical flow in the QA browser before comparing those sections.
-     // Preserve the actual production layout and report the original displacement.
+     if(w===375)test(near(m.cards[0].descRect.h,34.132,1),w+' Figma minimal description two lines');
+     report.mobile[w].activeSlides=[];
+     for(let i=0;i<3;i++){
+       await slide(p,i);await slide(n,i);
+       const active=await cards.evaluateAll((els,i)=>els.map((e,j)=>({active:j===i,width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height,scale:getComputedStyle(e).scale})),i);
+       report.mobile[w].activeSlides.push(active);
+       test(near(active[i].width,Math.min(w*.8,340)),w+' active slide '+i+' width');
+       test(active.filter(x=>!x.active).every(x=>near(x.width,Math.min(w*.8,340)*.936666667)),w+' side previews '+i);
+       await p.mouse.move(0,0);await n.mouse.move(0,0);
+       await capture(p,'BEFORE',w+'-tariffs-'+(i+1),sections.tariffs);await capture(n,'AFTER',w+'-tariffs-'+(i+1),sections.tariffs);
+     }
+     // Preserve relative layout of downstream blocks; their page Y may legitimately change.
      const y=page=>page.locator(sections.technologies).evaluate(el=>el.getBoundingClientRect().top+scrollY);
-     const ya=await y(p),yb=await y(n),delta=yb-ya;
-     const pad=async(page,amount)=>page.locator(sections.tariffs).evaluate((el,px)=>{
-       const st=getComputedStyle(el);el.style.setProperty('padding-bottom',(parseFloat(st.paddingBottom)+px)+'px','important');
-     },amount);
-     if(delta>0)await pad(p,delta);else if(delta<0)await pad(n,-delta);
-     const residual=(await y(n))-(await y(p));
-     report.mobile[w].downstreamOffset={original:delta,afterNormalization:residual};
-     test(Math.abs(residual)<.1,w+' downstream QA alignment');
+     report.mobile[w].downstreamOffset={original:(await y(n))-(await y(p))};
+     // Remove focus/hover from the carousel before checking unrelated sections.
+     for(const page of [p,n]){await page.evaluate(()=>document.activeElement?.blur());await page.mouse.move(0,0);}
      // Record actual fonts and the exact Figma line-width measurements, not just CSS declarations.
      report.mobile[w].fontDiagnostics=await n.locator(sections.tariffs).evaluate(section=>{
        const e=section.querySelector('.service-tariff__details-description'),cs=getComputedStyle(e),ctx=document.createElement('canvas').getContext('2d');
@@ -193,7 +200,26 @@ async function main(){
      for(const sel of ['.site-header',sections.hero,sections.smartphone,sections.technologies,sections.sensors,sections.form]){
       const key=sel.replace(/[^a-z0-9]+/gi,'-');
       const d=await pixels(await capture(p,'BEFORE',w+'-stable-'+key,sel),await capture(n,'AFTER',w+'-stable-'+key,sel));
-      report.mobile[w].stable??={};report.mobile[w].stable[sel]=d;test(d.sameSize&&d.maxChannelDelta<=2,w+' untouched '+sel);
+      report.mobile[w].stable??={};report.mobile[w].stable[sel]=d;
+      if([sections.technologies,sections.sensors,sections.form].includes(sel)){
+       // Compare every descendant's relative geometry, text, computed presentation and
+       // image URL. Raw pixel differences caused by fractional page Y remain in the report.
+       const describe=page=>page.locator(sel).evaluate(root=>{
+        const rr=root.getBoundingClientRect(),clean=s=>s.replace(/http:\/\/127\.0\.0\.1:\d+/g,'LOCAL');
+        const properties=['display','visibility','position','fontFamily','fontSize','fontWeight','lineHeight','letterSpacing','color','backgroundColor','backgroundImage','backgroundSize','backgroundPosition','borderRadius','borderTopWidth','borderTopColor','padding','margin','opacity','filter','transform','objectFit','objectPosition','textAlign','whiteSpace','overflow','boxShadow'];
+        const css=e=>{const st=getComputedStyle(e);return properties.map(p=>clean(st[p]||''))};
+        return [root,...root.querySelectorAll('*')].map(e=>{const r=e.getBoundingClientRect();return {tag:e.tagName,text:e.childElementCount===0?e.textContent:'',src:clean(e.currentSrc||''),box:[r.x-rr.x,r.y-rr.y,r.width,r.height],css:css(e)}});
+       });
+       const [aa,bb]=await Promise.all([describe(p),describe(n)]);
+       const mismatches=[];
+       if(aa.length!==bb.length)mismatches.push('descendant count');
+       for(let j=0;j<Math.min(aa.length,bb.length);j++){
+        const a=aa[j],b=bb[j];
+        if(a.tag!==b.tag||a.text!==b.text||a.src!==b.src||JSON.stringify(a.css)!==JSON.stringify(b.css)||!a.box.every((v,k)=>near(v,b.box[k],.15)))mismatches.push(j+':'+a.tag);
+       }
+       report.mobile[w].stable[sel].relativeMismatches=mismatches;
+       test(!mismatches.length&&d.sameSize,w+' downstream relative layout/style '+sel+' '+mismatches.slice(0,8).join(','));
+      }else test(d.sameSize&&d.maxChannelDelta<=2,w+' untouched '+sel);
      }
     } else {
      report.wider[w]={};
