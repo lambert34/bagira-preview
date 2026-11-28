@@ -501,3 +501,81 @@
     transform-origin:center !important;
   }
 }
+
+
+/* V50 — standalone mobile reference 2325:874 (386px wide).
+   Preserve the approved slider width, equal height and WebP assets.
+   Scale the reference's typography and spacing by actual card width / 386.
+   Figma price labels use white at 70% opacity. */
+@media(max-width:767px){
+ body.postid-19 .service-page .service-pricing--tariffs-3 {
+  --v50-pad:min(6.2176166vw, 26.4248705px); --v50-pad-y:min(7.2538860vw, 30.8290155px);
+  --v50-text:min(4.1450777vw, 17.6165803px); --v50-title:min(6.8393782vw, 29.0673575px); --v50-price:min(7.2538860vw, 30.8290155px);
+  --v50-gap:min(6.2176166vw, 26.4248705px); --v50-small-gap:min(3.1088083vw, 13.2124352px);
+  --v50-check:min(4.5595855vw, 19.3782383px); --v50-button:min(10.3626943vw, 44.0414508px);
+ }
+ body.postid-19 .service-page .service-pricing--tariffs-3 .service-tariff--dual-price > h3 {
+  inset:min(5.1813472vw, 22.0207254px) var(--v50-pad) auto !important;
+  font:700 var(--v50-title)/1.219 Montserrat,Arial,sans-serif !important;
+ }
+ body.postid-19 .service-page .service-pricing--tariffs-3 .service-tariff--dual-price .service-tariff__price-panel {
+  padding:var(--v50-pad-y) var(--v50-pad) !important;
+ }
+ body.postid-19 .service-page .service-pricing--tariffs-3 .service-tariff__price-columns {gap:var(--v50-gap) !important;}
+ body.postid-19 .service-page .service-pricing--tariffs-3 .service-tariff__price-column {gap:var(--v50-small-gap) !important;}
+ body.postid-19 .service-page .service-pricing--tariffs-3 .service-tariff__price-label {
+  font:400 var(--v50-text)/1.219 Montserrat,Arial,sans-serif !important;
+  color:rgba(255,255,255,.7) !important;
+ }
+ body.postid-19 .service-page .service-pricing--tariffs-3 .service-tariff__price {
+  gap:min(1.0362694vw, 4.4041451px) !important;
+  font:600 var(--v50-text)/1.219 Montserrat,Arial,sans-serif !important;
+  height:auto !important;min-height:min(5.1813472vw, 22.0207254px) !important;
+ }
+ body.postid-19 .service-page .service-pricing--tariffs-3 .service-tariff__price strong {
+  font:500 var(--v50-price)/1 Montserrat,Arial,sans-serif !important;
+ }
+ body.postid-19 .service-page .service-pricing--tariffs-3 .service-tariff__price > span,
+ body.postid-19 .service-page .service-pricing--tariffs-3 .service-tariff__price > span:only-child {
+  font:600 var(--v50-text)/1.219 Montserrat,Arial,sans-serif !important;
+ }
+ body.postid-19 .service-page .service-pricing--tariffs-3 .service-tariff__price:has(>span:only-child){height:auto !important;}
+ body.postid-19 .service-page .service-pricing--tariffs-3 .service-tariff__details {margin:var(--v50-gap) 0 0 !important;}
+ body.postid-19 .service-page .service-pricing--tariffs-3 .service-tariff__details-description,
+ body.postid-19 .service-page .service-pricing--tariffs-3 .service-tariff--dual-price:first-child .service-tariff__details-description,
+ body.postid-19 .service-page .service-pricing--tariffs-3 .service-tariff__details li {
+  font:400 var(--v50-text)/1.219 Montserrat,Arial,sans-serif !important;
+  letter-spacing:0 !important; color:#fff !important;
+ }
+ body.postid-19 .service-page .service-pricing--tariffs-3 .service-tariff__details h4 {
+  font:700 var(--v50-text)/1.219 Montserrat,Arial,sans-serif !important;
+  margin:var(--v50-gap) 0 var(--v50-small-gap) !important;
+ }
+ body.postid-19 .service-page .service-pricing--tariffs-3 .service-tariff__details ul {gap:var(--v50-small-gap) !important;}
+ body.postid-19 .service-page .service-pricing--tariffs-3 .service-tariff__details li {
+  width:min(min(50.9844560vw, 216.6839378px),100%) !important;
+  min-height:var(--v50-check) !important;
+  padding-left:min(7.6683938vw, 32.5906736px) !important;
+ }
+ body.postid-19 .service-page .service-pricing--tariffs-3 .service-tariff__details li::before {
+  width:var(--v50-check) !important;height:var(--v50-check) !important;
+ }
+ body.postid-19 .service-page .service-pricing--tariffs-3 .service-tariff__details-note {
+  font:600 var(--v50-text)/1.219 Montserrat,Arial,sans-serif !important;
+  margin:var(--v50-gap) 0 0 !important;
+ }
+ body.postid-19 .service-page .service-pricing--tariffs-3 .service-tariff--has-details .service-tariff__button,
+ body.postid-19 .service-page .service-pricing--tariffs-3 .service-tariff--has-details:is(:hover,:focus-within) .service-tariff__button {
+  font:600 var(--v50-text)/1.219 Montserrat,Arial,sans-serif !important;
+  margin:var(--v50-gap) 0 0 !important;
+  height:var(--v50-button) !important;min-height:var(--v50-button) !important;
+  max-height:var(--v50-button) !important;flex:0 0 var(--v50-button) !important;
+ }
+ /* Keep a meaningful visible photo area even for long lists. */
+ body.postid-19 .service-page .service-pricing--tariffs-3 .service-tariff--dual-price .service-tariff__image {
+  min-height:166px !important;flex-basis:166px !important;
+ }
+ body.postid-19 .service-page .service-pricing--tariffs-3 .service-tariff--dual-price:first-child .service-tariff__image {
+  min-height:222px !important;flex-basis:222px !important;
+ }
+}
