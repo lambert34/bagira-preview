@@ -31,41 +31,21 @@
   #consultation > .consultation__panel {position:relative;z-index:1;}
 }
 
-/* Mobile adaptation of the rotated desktop ellipse, anchored to the panel. */
-@media (max-width:767px) {
-  #consultation > .consultation__panel {
-    position: relative;
-    isolation: isolate;
-  }
-
-  #consultation > .consultation__panel::after {
-    content: "";
-    position: absolute;
-    z-index: 0;
-    top: 0;
-    left: 0;
-    width: min(72%, 380px);
-    height: 230px;
-    border-top-left-radius: inherit;
-    pointer-events: none;
-    background: url('../images/ellipses-v38/form-mobile.svg') left top / 100% 100% no-repeat;
-  }
-
-  #consultation > .consultation__panel > .consultation__content {
-    position: relative;
-    z-index: 1;
-  }
-}
-
-/* V53 — visible global mobile form ellipse. Render on the content surface,
-   AFTER backdrop-filter, not underneath the translucent content. */
+/* V54: mobile form glow belongs to the page background, behind the panel.
+   Anchor at the panel's top, extend upward into the preceding whitespace.
+   Keep the native translucent panel and its backdrop blur intact. */
 @media(max-width:767px){
- #consultation#consultation > .consultation__panel::after{content:none!important;display:none!important;}
- #consultation#consultation > .consultation__panel > .consultation__content{
-   background-color:rgba(5,8,22,.5)!important;
-   background-image:url('../images/ellipses-v38/form-mobile-v53.svg')!important;
-   background-repeat:no-repeat!important;
-   background-position:left top!important;
-   background-size:min(100%,380px) 250px!important;
+ #consultation#consultation{position:relative;isolation:isolate;}
+ #consultation#consultation > .bagira-v38-form-glow{
+   display:block!important;position:relative!important;width:100%!important;
+   height:0!important;min-height:0!important;padding:0!important;margin:0!important;
+   border:0!important;pointer-events:none!important;z-index:0!important;
  }
+ #consultation#consultation > .bagira-v38-form-glow::before{
+   content:"";display:block;position:absolute;top:-80px;left:0;
+   width:min(100%,380px);height:250px;pointer-events:none;
+   background:url('../images/ellipses-v38/form-mobile-v54.svg') left top / 100% 100% no-repeat;
+ }
+ #consultation#consultation > .consultation__panel{position:relative;z-index:1;}
+ #consultation#consultation > .consultation__panel::after{content:none!important;display:none!important;}
 }
