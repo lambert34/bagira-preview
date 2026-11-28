@@ -56,3 +56,16 @@
     z-index: 1;
   }
 }
+
+/* V53 — visible global mobile form ellipse. Render on the content surface,
+   AFTER backdrop-filter, not underneath the translucent content. */
+@media(max-width:767px){
+ #consultation#consultation > .consultation__panel::after{content:none!important;display:none!important;}
+ #consultation#consultation > .consultation__panel > .consultation__content{
+   background-color:rgba(5,8,22,.5)!important;
+   background-image:url('../images/ellipses-v38/form-mobile-v53.svg')!important;
+   background-repeat:no-repeat!important;
+   background-position:left top!important;
+   background-size:min(100%,380px) 250px!important;
+ }
+}
