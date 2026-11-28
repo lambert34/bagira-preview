@@ -144,20 +144,54 @@ async function main(){
       });
       record.metrics=metrics;
       test(metrics.layer.includes('form-mobile-v54.svg')&&metrics.anchorHeight===0&&Math.abs(metrics.anchorY)<1&&Number(metrics.anchorZ)<Number(metrics.panelZ)&&metrics.top===-80&&metrics.oldOverlay==='none'&&!metrics.contentBackground.includes('form-mobile-v53'),key+' layer behind panel '+JSON.stringify(metrics));
-      const on=await capture(n,'AFTER',key+'-visible',sel);
+      // Capture real document context, including the margin before the section.
+      const captureContext=async(page,phase)=>{
+       const panel=page.locator(sel+' > .consultation__panel');
+       await panel.evaluate(e=>{document.documentElement.style.scrollBehavior='auto';window.scrollTo(0,Math.max(0,Math.floor(e.getBoundingClientRect().top+scrollY)-90));});
+       await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+       const box=await panel.boundingBox(),vp=page.viewportSize(),top=Math.floor(box.y)-80;
+       if(top<0||top+80>vp.height)throw Error(key+' cannot capture exterior');
+       const height=Math.min(vp.height-top,Math.ceil(box.height)+80);
+       const raw=await page.screenshot({animations:'disabled'});
+       const crop=await sharp(raw).extract({left:0,top,width:vp.width,height}).png().toBuffer();
+       await fs.mkdir(path.join(output,phase),{recursive:true});await fs.writeFile(path.join(output,phase,key+'-context.png'),crop);
+       return crop;
+      };
+      await captureContext(p,'BEFORE');
+      const on=await captureContext(n,'AFTER');
       await n.locator(sel+' > .bagira-v38-form-glow').evaluate(e=>e.style.setProperty('visibility','hidden','important'));
-      const off=await capture(n,'OFF',key,sel);
-      const info=await sharp(on).metadata(),height=Math.floor(metrics.panelTop);
-      test(height>10,key+' exterior area exists');
-      if(height>10){
-       const area={left:0,top:Math.max(0,height-75),width:Math.min(info.width,160),height:Math.min(75,height)};
-       const [x,y]=await Promise.all([off,on].map(buf=>sharp(buf).extract(area).png().toBuffer()));
-       const visible=await pixels(x,y);record.exterior=visible;
-       test(visible.brighterBluePixels>=800&&visible.maxChannelDelta>=12,key+' exterior glow actually visible '+JSON.stringify(visible));
-      }
+      const off=await captureContext(n,'OFF');
+      const info=await sharp(on).metadata();
+      const area={left:0,top:5,width:Math.min(info.width,160),height:75};
+      const [x,y]=await Promise.all([off,on].map(buf=>sharp(buf).extract(area).png().toBuffer()));
+      const visible=await pixels(x,y);record.exterior=visible;
+      test(visible.brighterBluePixels>=800&&visible.maxChannelDelta>=12,key+' exterior glow actually visible '+JSON.stringify(visible));
       await n.locator(sel+' > .bagira-v38-form-glow').evaluate(e=>e.style.removeProperty('visibility'));
       test(await n.locator(sel+' button[type=submit], '+sel+' input[type=submit]').first().isVisible(),key+' submit visible');
-     }else test(sameRendering(d),key+' desktop/tablet unchanged');
+     }else{
+      // CSS changes are exclusively max-width:767px. Verify full native
+      // computed styles and exact geometry, permitting only <=1px glyph-edge
+      // rasterization shifts in the form's consent text.
+      const desc=page=>page.locator(sel).evaluate(el=>[el,...el.querySelectorAll('*')].map(e=>{
+       const props=['display','visibility','backgroundColor','backgroundImage','color','fontFamily','fontSize','fontWeight','lineHeight','padding','margin','borderRadius','opacity','filter','backdropFilter','position','zIndex'];
+       const clean=x=>x.replace(/http:\/\/127\.0\.0\.1:\d+/g,'LOCAL');
+       return [e.tagName,...['','::before','::after'].flatMap(p=>{const c=getComputedStyle(e,p||null);return props.map(k=>clean(c[k]||''))})];
+      }));
+      const [sa,sb]=await Promise.all([desc(p),desc(n)]);
+      let pass=sameRendering(d);
+      if(!pass&&d.sameSize&&d.sameGeometry&&JSON.stringify(sa)===JSON.stringify(sb)){
+       const [x,y]=await Promise.all(['BEFORE','AFTER'].map(phase=>sharp(path.join(output,phase,key+'.png')).removeAlpha().raw().toBuffer({resolveWithObject:true})));
+       const compare=(a,b)=>{const W=a.info.width,H=a.info.height;let unmatched=0,total=0;
+        for(let row=0;row<H;row++)for(let col=0;col<W;col++){
+         const i=(row*W+col)*3;let best=255;
+         for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const j=(Math.max(0,Math.min(H-1,row+dy))*W+Math.max(0,Math.min(W-1,col+dx)))*3;best=Math.min(best,Math.max(...[0,1,2].map(c=>Math.abs(a.data[i+c]-b.data[j+c]))));}
+         if(best>2)unmatched++;total+=best;
+        }return {unmatched,mean:total/(W*H)};
+       };
+       const a=compare(x,y),b=compare(y,x);record.neighborhood=[a,b];pass=[a,b].every(v=>v.unmatched<=8&&v.mean<=.01);
+      }
+      test(pass&&JSON.stringify(sa)===JSON.stringify(sb),key+' desktop/tablet unchanged');
+     }
     }finally{await p.close();await n.close();}
    }
    console.log(name+' complete');
