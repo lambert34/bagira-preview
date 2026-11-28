@@ -579,3 +579,150 @@
   min-height:222px !important;flex-basis:222px !important;
  }
 }
+
+/* V51 — mobile technologies, exact Figma 2575:637 / 2575:656–694.
+   Scope: first equipment group only. Existing text, images and flip controls retained.
+   At 375px: grid 345px, cards 128px, gap 15px, radius 20px, text x=15px.
+   Figma draws a 4px background blur; use mild blur(1px) and original color artwork; do not grayscale. */
+@media (max-width:767px) {
+  body.postid-19 #home-security-equipment .service-equipment__group .service-equipment__intro h2 {
+    width:calc(100vw - 30px) !important; max-width:none !important;
+    margin:0 calc((100% - (100vw - 30px))/2) 35px !important;
+    font:700 23px/25.3px Montserrat,Arial,sans-serif !important;
+    letter-spacing:0 !important; white-space:normal !important;
+    text-align:left !important;
+  }
+  body.postid-19 #home-security-equipment .service-equipment__group > .service-equipment__grid {
+    display:grid !important; grid-template-columns:minmax(0,1fr) !important;
+    width:calc(100vw - 30px) !important; max-width:none !important;
+    margin:0 calc((100% - (100vw - 30px))/2) !important; padding:0 !important;
+    gap:15px !important;
+  }
+  body.postid-19 #home-security-equipment .service-equipment__group .service-equipment__item,
+  body.postid-19 #home-security-equipment .service-equipment__group .service-equipment__item.is-flipped {
+    position:relative !important; width:100% !important; height:128px !important;
+    box-sizing:border-box !important; border:1px solid #20202f !important;
+    border-radius:20px !important; background:#20202f !important;
+    overflow:hidden !important; box-shadow:none !important;
+  }
+  body.postid-19 #home-security-equipment .service-equipment__group .service-equipment__item.is-flipped {background:#0b0e19 !important;}
+  body.postid-19 #home-security-equipment .service-equipment__group .service-equipment__face--front {
+    display:flex !important; flex-direction:column !important;
+    justify-content:center !important; align-items:flex-start !important;
+    padding:0 14px !important;
+  }
+  body.postid-19 #home-security-equipment .service-equipment__group .service-equipment__face--front h3 {
+    width:min(185px,calc(100% - 92px)) !important;
+    max-width:min(185px,calc(100% - 92px)) !important;
+    margin:0 !important; font:600 16px/19.504px Montserrat,Arial,sans-serif !important;
+    color:#fff !important; letter-spacing:0 !important; z-index:2 !important;
+  }
+  body.postid-19 #home-security-equipment .service-equipment__group .service-equipment__face--front .service-equipment__item-image {
+    display:block !important; position:absolute !important;
+    inset:9px 9px 7px auto !important; width:110px !important;
+    height:auto !important; max-width:none !important; max-height:none !important;
+    padding:0 !important; margin:0 !important; overflow:visible !important;
+  }
+  body.postid-19 #home-security-equipment .service-equipment__group .service-equipment__face--front .service-equipment__item-image img {
+    display:block !important; position:absolute !important; inset:0 !important;
+    width:100% !important; height:100% !important;
+    max-width:none !important; max-height:none !important;
+    object-fit:contain !important; object-position:right center !important;
+    transform:none !important; clip-path:none !important;
+  }
+  body.postid-19 #home-security-equipment .service-equipment__group .service-equipment__item:nth-child(1) .service-equipment__face--front .service-equipment__item-image {
+    inset:12px 15px 12px auto !important; width:110px !important;
+  }
+  body.postid-19 #home-security-equipment .service-equipment__group .service-equipment__item:nth-child(3) .service-equipment__face--front .service-equipment__item-image {width:131px !important;right:4px !important;}
+  body.postid-19 #home-security-equipment .service-equipment__group .service-equipment__item:nth-child(5) .service-equipment__face--front .service-equipment__item-image {width:min(43%,160px) !important;}
+  body.postid-19 #home-security-equipment .service-equipment__group .service-equipment__item:nth-child(5) .service-equipment__face--front h3 {max-width:51% !important;}
+  body.postid-19 #home-security-equipment .service-equipment__group .service-equipment__item.is-flipped .service-equipment__face--front .service-equipment__item-image {opacity:0 !important;visibility:hidden !important;}
+  body.postid-19 #home-security-equipment .service-equipment__group .service-equipment__item.is-flipped .service-equipment__face--back {
+    display:flex !important; flex-direction:column !important;
+    justify-content:flex-start !important; align-items:flex-start !important;
+    padding:14px !important; background:#0b0e19 !important;
+    overflow:hidden !important;
+  }
+  body.postid-19 #home-security-equipment .service-equipment__group .service-equipment__item.is-flipped .service-equipment__face--back::before {
+    content:none !important; display:none !important;
+  }
+  body.postid-19 #home-security-equipment .service-equipment__group .service-equipment__item.is-flipped .service-equipment__face--back::after {
+    content:"" !important; display:block !important; position:absolute !important;
+    inset:12px 15px 12px auto !important; width:100px !important; height:auto !important;
+    transform:none !important; background:var(--v51-art) right center / contain no-repeat !important;
+    opacity:.34 !important; filter:blur(1px) !important; z-index:0 !important;
+    border:0 !important; box-shadow:none !important; pointer-events:none !important;
+  }
+  body.postid-19 #home-security-equipment .service-equipment__group .service-equipment__item.is-flipped .service-equipment__face--back .service-equipment__item-text,
+  body.postid-19 #home-security-equipment .service-equipment__group .service-equipment__item.is-flipped .service-equipment__face--back .service-equipment__item-text p {
+    position:relative !important; z-index:3 !important; margin:0 !important;
+    font:400 14px/17.066px Montserrat,Arial,sans-serif !important;
+    color:#fff !important; letter-spacing:0 !important;
+    opacity:1 !important; visibility:visible !important;
+  }
+  body.postid-19 #home-security-equipment .service-equipment__group .service-equipment__item.is-flipped .service-equipment__face--back .service-equipment__item-text {
+    width:min(243px,calc(100% - 65px)) !important; max-width:none !important;
+  }
+  body.postid-19 #home-security-equipment .service-equipment__group .service-equipment__item.is-flipped .service-equipment__face--back .service-equipment__item-text p {
+    width:100% !important; max-width:none !important;
+  }
+  body.postid-19 #home-security-equipment .service-equipment__group .service-equipment__flip-toggle::after {
+    content:"" !important; display:block !important; position:absolute !important;
+    inset:11px 11px auto auto !important; width:27px !important; height:27px !important;
+    border:0 !important; border-radius:50% !important;
+    background:#3022af url('../images/equipment-flip.svg') center / 15px 14px no-repeat !important;
+    transform:none !important; opacity:1 !important;
+  }
+  body.postid-19 #home-security-equipment .service-equipment__group .service-equipment__more {
+    width:calc(100vw - 30px) !important; max-width:none !important;
+    margin:35px calc((100% - (100vw - 30px))/2) 0 !important;
+    height:50px !important; min-height:50px !important;
+    border-radius:10px !important; font:600 16px/19.504px Montserrat,Arial,sans-serif !important;
+  }
+  body.postid-19 #home-security-equipment .service-equipment__group:first-child .service-equipment__item:nth-child(1) { --v51-art: url("/bagira-preview/wp-content/uploads/2026/09/93ab8a665040ad49210a2b780fa38e2572cac61c-300x300.webp"); }
+  body.postid-19 #home-security-equipment .service-equipment__group:first-child .service-equipment__item:nth-child(2) { --v51-art: url("/bagira-preview/wp-content/themes/bagira/assets/images/mobile-outdoor-siren-completed-v23.webp"); }
+  body.postid-19 #home-security-equipment .service-equipment__group:first-child .service-equipment__item:nth-child(3) { --v51-art: url("/bagira-preview/wp-content/themes/bagira/assets/images/equipment-v39/2325-730.webp"); }
+  body.postid-19 #home-security-equipment .service-equipment__group:first-child .service-equipment__item:nth-child(4) { --v51-art: url("/bagira-preview/wp-content/themes/bagira/assets/images/mobile-photo-sensor-completed-v23.webp"); }
+  body.postid-19 #home-security-equipment .service-equipment__group:first-child .service-equipment__item:nth-child(5) { --v51-art: url("/bagira-preview/wp-content/themes/bagira/assets/images/equipment-v39/2325-736.webp"); }
+  body.postid-19 #home-security-equipment .service-equipment__group:first-child .service-equipment__item:nth-child(6) { --v51-art: url("/bagira-preview/wp-content/themes/bagira/assets/images/equipment-full/infrared-full.webp"); }
+  body.postid-19 #home-security-equipment .service-equipment__group:first-child .service-equipment__item:nth-child(7) { --v51-art: url("/bagira-preview/wp-content/themes/bagira/assets/images/equipment-full/magnetic-full.webp"); }
+  body.postid-19 #home-security-equipment .service-equipment__group:first-child .service-equipment__item:nth-child(8) { --v51-art: url("/bagira-preview/wp-content/uploads/2026/11/hover-5.webp"); }
+}
+@media (max-width:340px) {
+  body.postid-19 #home-security-equipment .service-equipment__group .service-equipment__item, body.postid-19 #home-security-equipment .service-equipment__group .service-equipment__item.is-flipped {height:148px !important;}
+  body.postid-19 #home-security-equipment .service-equipment__group .service-equipment__item.is-flipped .service-equipment__face--back .service-equipment__item-text {width:calc(100% - 48px) !important;}
+}
+
+/* V51: preserve full-color originals in BOTH equipment groups. Explicitly
+   isolate old desktop hover layers, including grayscale, on mobile only. */
+@media(max-width:767px){
+ body.postid-19 #home-security-equipment .service-equipment__group .service-equipment__item .service-equipment__face--front {background:transparent!important;}
+ body.postid-19 #home-security-equipment .service-equipment__group .service-equipment__item .service-equipment__face--front .service-equipment__item-image {filter:none!important;}
+ body.postid-19 #home-security-equipment .service-equipment__group .service-equipment__item .service-equipment__face--front .service-equipment__item-image img {filter:none!important;}
+ body.postid-19 #home-security-equipment .service-equipment__group .service-equipment__item .service-equipment__face--front::before,
+ body.postid-19 #home-security-equipment .service-equipment__group .service-equipment__item .service-equipment__face--front::after,
+ body.postid-19 #home-security-equipment .service-equipment__group .service-equipment__item .service-equipment__item-image::before,
+ body.postid-19 #home-security-equipment .service-equipment__group .service-equipment__item .service-equipment__item-image::after {content:none!important;display:none!important;}
+ body.postid-19 #home-security-equipment .service-equipment__group .service-equipment__item.is-flipped .service-equipment__face--back h3 {display:none!important;}
+ body.postid-19 #home-security-equipment .service-equipment__group .service-equipment__item.is-flipped .service-equipment__face--back {background:#0b0e19!important;}
+ body.postid-19 #home-security-equipment .service-equipment__group .service-equipment__item.is-flipped .service-equipment__face--back .service-equipment__item-text p {font-family:Montserrat,Arial,sans-serif!important;}
+ body.postid-19 #home-security-equipment .service-equipment__group .service-equipment__item .service-equipment__flip-toggle:focus:not(:focus-visible) {outline:none!important;}
+ body.postid-19 #home-security-equipment .service-equipment__group .service-equipment__item .service-equipment__flip-toggle:focus-visible {outline:2px solid #aaa2ff!important;}
+ body.postid-19 #home-security-equipment .service-equipment__group:first-child .service-equipment__item:nth-child(1) {--v51-art:url("/bagira-preview/wp-content/themes/bagira/assets/images/equipment-v39/2325-724.webp");}
+ body.postid-19 #home-security-equipment .service-equipment__group:first-child .service-equipment__item:nth-child(1) .service-equipment__face--front .service-equipment__item-image {inset:12px 15px 12px auto!important;width:69px!important;}
+ body.postid-19 #home-security-equipment .service-equipment__group:first-child .service-equipment__item:nth-child(2) .service-equipment__face--front .service-equipment__item-image {inset:9px 9px 3px auto!important;width:81px!important;}
+ body.postid-19 #home-security-equipment .service-equipment__group:first-child .service-equipment__item:nth-child(3) .service-equipment__face--front .service-equipment__item-image {inset:6px 6px 8px auto!important;width:131px!important;}
+ body.postid-19 #home-security-equipment .service-equipment__group:first-child .service-equipment__item:nth-child(4) .service-equipment__face--front .service-equipment__item-image {inset:11px 9px 9px auto!important;width:80px!important;}
+ body.postid-19 #home-security-equipment .service-equipment__group:first-child .service-equipment__item:nth-child(1).is-flipped .service-equipment__face--back::after {inset:12px 15px 12px auto!important;width:69px!important;}
+ body.postid-19 #home-security-equipment .service-equipment__group:first-child .service-equipment__item:nth-child(2).is-flipped .service-equipment__face--back::after {inset:9px 9px 3px auto!important;width:81px!important;}
+ body.postid-19 #home-security-equipment .service-equipment__group:first-child .service-equipment__item:nth-child(3).is-flipped .service-equipment__face--back::after {inset:6px 6px 8px auto!important;width:131px!important;}
+ body.postid-19 #home-security-equipment .service-equipment__group:first-child .service-equipment__item:nth-child(4).is-flipped .service-equipment__face--back::after {inset:11px 9px 9px auto!important;width:80px!important;}
+ body.postid-19 #home-security-equipment .service-equipment__group:nth-child(2) .service-equipment__intro > div {
+  width:calc(100vw - 30px)!important;max-width:none!important;margin:0 calc((100% - (100vw - 30px))/2) 25px!important;
+ }
+ body.postid-19 #home-security-equipment .service-equipment__group:nth-child(2) .service-equipment__intro > div p {font:400 14px/19.6px Montserrat,Arial,sans-serif!important;margin:0!important;}
+ body.postid-19 #home-security-equipment .service-equipment__group:nth-child(2) .service-equipment__item:nth-child(1) {--v51-art:url("/bagira-preview/wp-content/themes/bagira/assets/images/equipment-full/smoke-full.webp");}
+ body.postid-19 #home-security-equipment .service-equipment__group:nth-child(2) .service-equipment__item:nth-child(2) {--v51-art:url("/bagira-preview/wp-content/themes/bagira/assets/images/equipment-full/temperature-full.webp");}
+ body.postid-19 #home-security-equipment .service-equipment__group:nth-child(2) .service-equipment__item:nth-child(3) {--v51-art:url("/bagira-preview/wp-content/themes/bagira/assets/images/equipment-v39/2325-765.webp");}
+ body.postid-19 #home-security-equipment .service-equipment__group:nth-child(2) .service-equipment__item:nth-child(4) {--v51-art:url("/bagira-preview/wp-content/themes/bagira/assets/images/equipment-full/gas-full.webp");}
+}
