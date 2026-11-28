@@ -463,3 +463,41 @@
     word-break: normal !important;
   }
 }
+
+/* V48C: Figma 2575:910 internal vertical geometry.
+   A 3px font-metric difference is compensated only in the minimal description.
+   Shared card height remains content-driven, as the real basic tariff has six items. */
+@media (max-width:767px) {
+  body.postid-19 .service-page .service-pricing--tariffs-3 .service-tariff__price-column {
+    gap:8px !important;
+  }
+  body.postid-19 .service-page .service-pricing--tariffs-3 .service-tariff__price-label {
+    line-height:20px !important;
+  }
+  body.postid-19 .service-page .service-pricing--tariffs-3 .service-tariff__price {
+    min-height:18px !important; height:18px !important; line-height:18px !important;
+  }
+  body.postid-19 .service-page .service-pricing--tariffs-3 .service-tariff__price strong {
+    line-height:18px !important;
+  }
+  body.postid-19 .service-page .service-pricing--tariffs-3 .service-tariff__price:has(>span:only-child) {
+    height:auto !important; min-height:20px !important;
+  }
+  body.postid-19 .service-page .service-pricing--tariffs-3 .service-tariff__details h4 {
+    line-height:20px !important;
+  }
+  body.postid-19 .service-page .service-pricing--tariffs-3 .service-tariff--dual-price:first-child .service-tariff__details-description {
+    letter-spacing:-.12px !important;
+  }
+  /* Side cards approximate the narrower and 22px shorter Figma previews.
+     Do not change their scroll slots or the active card's type size. */
+  body.postid-19 .service-page .service-pricing--tariffs-3 .service-pricing__grid {
+    gap:calc(15px - min(2.533333vw,10.766667px)) !important;
+  }
+  body.postid-19 .service-page .service-pricing--tariffs-3:has([data-tariff-index="0"][aria-pressed="true"]) .service-tariff:not(:nth-child(1)),
+  body.postid-19 .service-page .service-pricing--tariffs-3:has([data-tariff-index="1"][aria-pressed="true"]) .service-tariff:not(:nth-child(2)),
+  body.postid-19 .service-page .service-pricing--tariffs-3:has([data-tariff-index="2"][aria-pressed="true"]) .service-tariff:not(:nth-child(3)) {
+    scale:.936666667 .957446809 !important;
+    transform-origin:center !important;
+  }
+}
