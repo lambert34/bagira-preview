@@ -33,6 +33,8 @@ jobs:
           git worktree add --detach "$RUNNER_TEMP/bagira-before" "$BASE_SHA"
           if [[ "$HEAD_BRANCH" == "lambert-mobile-tariffs-figma-v48" ]]; then
             node .github/qa/tariffs-v48.cjs "$RUNNER_TEMP/bagira-before"
+          elif [[ "$HEAD_BRANCH" == "lambert-tariff-typography-v50" ]]; then
+            node .github/qa/tariffs-v50.cjs "$RUNNER_TEMP/bagira-before"
           else
             node .github/qa/mobile-review.cjs "$RUNNER_TEMP/bagira-before"
           fi
