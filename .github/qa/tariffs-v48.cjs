@@ -188,6 +188,21 @@ async function main(){
      report.mobile[w].downstreamOffset={original:(await y(n))-(await y(p))};
      // Remove focus/hover from the carousel before checking unrelated sections.
      for(const page of [p,n]){await page.evaluate(()=>document.activeElement?.blur());await page.mouse.move(0,0);}
+     // Equalize the preceding tariff section's outer height in both QA browsers.
+     // The actual tariff screenshots and production metrics have already been collected.
+     // No other section is modified and no QA-only styles are shipped to the site.
+     const getTariffHeight=page=>page.locator(sections.tariffs).evaluate(e=>e.getBoundingClientRect().height);
+     const qaHeight=Math.ceil(Math.max(await getTariffHeight(p),await getTariffHeight(n)))+2;
+     for(const page of [p,n]){
+       await page.locator(sections.tariffs).evaluate((el,h)=>{
+         el.style.setProperty('box-sizing','border-box','important');
+         for(const prop of ['height','min-height','max-height'])el.style.setProperty(prop,h+'px','important');
+       },qaHeight);
+       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+     }
+     const residual=(await y(n))-(await y(p));
+     report.mobile[w].downstreamOffset.normalized=residual;
+     test(Math.abs(residual)<.15,w+' equalized downstream position');
      // Record actual fonts and the exact Figma line-width measurements, not just CSS declarations.
      report.mobile[w].fontDiagnostics=await n.locator(sections.tariffs).evaluate(section=>{
        const e=section.querySelector('.service-tariff__details-description'),cs=getComputedStyle(e),ctx=document.createElement('canvas').getContext('2d');
@@ -208,17 +223,17 @@ async function main(){
         const rr=root.getBoundingClientRect(),clean=s=>s.replace(/http:\/\/127\.0\.0\.1:\d+/g,'LOCAL');
         const properties=['display','visibility','position','fontFamily','fontSize','fontWeight','lineHeight','letterSpacing','color','backgroundColor','backgroundImage','backgroundSize','backgroundPosition','borderRadius','borderTopWidth','borderTopColor','padding','margin','opacity','filter','transform','objectFit','objectPosition','textAlign','whiteSpace','overflow','boxShadow'];
         const css=e=>{const st=getComputedStyle(e);return properties.map(p=>clean(st[p]||''))};
-        return [root,...root.querySelectorAll('*')].map(e=>{const r=e.getBoundingClientRect();return {tag:e.tagName,text:e.childElementCount===0?e.textContent:'',src:clean(e.currentSrc||''),box:[r.x-rr.x,r.y-rr.y,r.width,r.height],css:css(e)}});
+        return [root,...root.querySelectorAll('*')].map(e=>{const r=e.getBoundingClientRect();return {tag:e.tagName,text:e.childElementCount===0?e.textContent:'',src:clean(e.currentSrc||''),box:e.getClientRects().length?[r.x-rr.x,r.y-rr.y,r.width,r.height]:[0,0,0,0],css:css(e)}});
        });
        const [aa,bb]=await Promise.all([describe(p),describe(n)]);
        const mismatches=[];
        if(aa.length!==bb.length)mismatches.push('descendant count');
        for(let j=0;j<Math.min(aa.length,bb.length);j++){
         const a=aa[j],b=bb[j];
-        if(a.tag!==b.tag||a.text!==b.text||a.src!==b.src||JSON.stringify(a.css)!==JSON.stringify(b.css)||!a.box.every((v,k)=>near(v,b.box[k],.15)))mismatches.push(j+':'+a.tag);
+        if(a.tag!==b.tag||a.text!==b.text||a.src!==b.src||JSON.stringify(a.css)!==JSON.stringify(b.css)||!a.box.every((v,k)=>near(v,b.box[k],.15)))mismatches.push({index:j,tag:a.tag,boxBefore:a.box,boxAfter:b.box,cssDiff:a.css.map((v,k)=>v===b.css[k]?null:[k,v,b.css[k]]).filter(Boolean),sourceChanged:a.src!==b.src,textChanged:a.text!==b.text});
        }
        report.mobile[w].stable[sel].relativeMismatches=mismatches;
-       test(!mismatches.length&&d.sameSize,w+' downstream relative layout/style '+sel+' '+mismatches.slice(0,8).join(','));
+       test(!mismatches.length&&d.sameSize&&d.maxChannelDelta<=2,w+' downstream relative layout/style and pixels '+sel+' '+JSON.stringify(mismatches.slice(0,2))+' maxDelta='+d.maxChannelDelta);
       }else test(d.sameSize&&d.maxChannelDelta<=2,w+' untouched '+sel);
      }
     } else {
