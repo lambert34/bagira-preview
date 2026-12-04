@@ -1,0 +1,53 @@
+name: Bagira V52B live verification
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  verify-live:
+    if: github.event.pull_request.head.ref == 'lambert-v52-live-verification'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 98da496cdaf131a1aedaaf1ae208e9f8ae08ca4e
+      - name: Compare live Pages with published commit
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib, pathlib, urllib.request, urllib.parse, time, concurrent.futures
+          root='https://lambert34.github.io/bagira-preview/'
+          pages=['index.html','ohrana-doma/index.html','ohrana-obektov/index.html','fizicheskaya-ohrana/index.html','trevozhnaya-knopka/index.html','transportnaya-bezopasnost/index.html','politika-konfidencialnosti/index.html','soglasie-na-obrabotku-personalnyh-dannyh/index.html']
+          assets=['wp-content/themes/bagira/assets/css/bagira-home-mobile-review.css','wp-content/themes/bagira/assets/css/bagira-mobile-header-v46g.css']
+          assets+=sorted(str(p) for p in pathlib.Path('wp-content/themes/bagira/assets/images/equipment-v39').glob('*.webp'))
+          def check(p):
+              expected=hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()
+              last=''
+              for attempt in range(3):
+                  try:
+                      req=urllib.request.Request(root+urllib.parse.quote(p)+'?qa=98da496-'+str(attempt),headers={'Cache-Control':'no-cache','User-Agent':'Bagira-Live-QA'})
+                      with urllib.request.urlopen(req,timeout=20) as res:
+                          actual=hashlib.sha256(res.read()).hexdigest()
+                          if actual==expected and res.status==200:
+                              return p,True,'200 SHA256 match'
+                          last='content hash mismatch '+actual
+                  except Exception as exc:
+                      last=str(exc)
+                  time.sleep(3)
+              return p,False,last
+          paths=pages+assets
+          with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+              results=list(pool.map(check,paths))
+          for p,ok,msg in results: print(('PASS' if ok else 'FAIL')+' '+p+' '+msg)
+          count=sum(ok for _,ok,_ in results)
+          summary=f'LIVE: {count}/{len(results)} files match commit 98da496cdaf131a1aedaaf1ae208e9f8ae08ca4e'
+          print(summary)
+          import os
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              f.write('## '+summary+'\n\n')
+              for p,ok,msg in results: f.write(('- PASS ' if ok else '- FAIL ')+p+' '+msg+'\n')
+          raise SystemExit(0 if count==len(results) else 1)
+          PY
